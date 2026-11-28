@@ -14,79 +14,91 @@ Este README reúne uma síntese dos conteúdos estudados durante o semestre na d
 
 ---
 
-### O método de Newton aplicado à otimização de funções
+### Método do Gradiente Descendente (Gradient Descent)
 
-A otimização matemática consiste em encontrar os valores das variáveis que minimizam ou maximizam uma função. Esse problema aparece em diversas áreas, como inteligência artificial, engenharia, ciência de dados e pesquisa operacional. Quando não é possível determinar uma solução analítica de maneira conveniente, podemos recorrer a métodos numéricos.
+O método do gradiente descendente é um algoritmo numérico iterativo utilizado para minimizar funções. Ele é especialmente importante em problemas de otimização, ciência de dados e aprendizado de máquina, nos quais frequentemente precisamos encontrar parâmetros que minimizem uma função de erro.
 
-O método de Newton, estudado na disciplina para encontrar raízes de funções, também pode ser utilizado para resolver problemas de otimização. A ideia é encontrar um ponto estacionário de uma função diferenciável, isto é, um ponto em que sua primeira derivada seja igual a zero:
-
-$$
-f'(x)=0.
-$$
-
-Aplicando Newton-Raphson à função $g(x)=f'(x)$, obtemos a fórmula iterativa:
+O princípio do método consiste em percorrer a direção oposta ao gradiente da função, pois o gradiente indica a direção de maior crescimento local. Para uma função diferenciável $f:\mathbb{R}^n\to\mathbb{R}$, a atualização é dada por:
 
 $$
-x_{k+1}=x_k-\frac{f'(x_k)}{f''(x_k)}.
+\mathbf{x}_{k+1}=\mathbf{x}_k-\alpha\nabla f(\mathbf{x}_k).
 $$
 
-A partir de uma estimativa inicial $x_0$, calculamos aproximações sucessivas até atingir uma tolerância estabelecida. Se o método convergir para um ponto estacionário em que $f''(x)>0$, esse ponto é um mínimo local estrito.
+Em que:
+
+- $\mathbf{x}_k$ é a aproximação na iteração atual;
+- $\nabla f(\mathbf{x}_k)$ é o vetor das derivadas parciais da função;
+- $\alpha>0$ é o tamanho do passo, também chamado de taxa de aprendizagem.
+
+Em uma dimensão, a expressão se reduz a:
+
+$$
+x_{k+1}=x_k-\alpha f'(x_k).
+$$
+
+A escolha de $\alpha$ influencia diretamente a convergência: passos muito pequenos tornam o processo lento, enquanto passos excessivamente grandes podem produzir oscilações ou divergência.
 
 ---
 
 ### Exemplo de aplicação
 
-Considere o problema de minimizar a função:
+Considere a minimização da função:
 
 $$
-f(x)=x^4+x^2.
+f(x)=(x-3)^2.
 $$
 
-As duas primeiras derivadas são:
+Sua derivada é $f'(x)=2(x-3)$. Escolhendo $x_0=0$ e $\alpha=0{,}25$, obtemos:
 
 $$
-f'(x)=4x^3+2x, \qquad f''(x)=12x^2+2.
+x_1=0-0{,}25\cdot(-6)=1{,}5.
 $$
 
-Escolhendo $x_0=1$, a primeira iteração fornece:
-
 $$
-x_1=1-\frac{6}{14}=\frac{4}{7}\approx 0{,}571429.
+x_2=1{,}5-0{,}25\cdot(-3)=2{,}25.
 $$
 
-O algoritmo pode ser implementado em Python da seguinte forma:
+| Iteração | Aproximação | Valor da função |
+| :---: | ---: | ---: |
+| 0 | 0 | 9 |
+| 1 | 1,5 | 2,25 |
+| 2 | 2,25 | 0,5625 |
+| 3 | 2,625 | 0,140625 |
+| 4 | 2,8125 | 0,03515625 |
+
+As aproximações convergem para $x=3$, ponto de mínimo global da função. Neste exemplo, o erro em relação à solução é reduzido pela metade a cada iteração.
+
+A implementação em Python pode ser realizada da seguinte maneira:
 
 ```python
+def f(x):
+    return (x - 3)**2
+
 def df(x):
-    return 4*x**3 + 2*x
+    return 2*(x - 3)
 
-def d2f(x):
-    return 12*x**2 + 2
-
-x = 1.0
+x = 0.0
+alpha = 0.25
 tol = 1e-8
 
 for k in range(100):
     if abs(df(x)) < tol:
         break
-    x = x - df(x) / d2f(x)
+    x = x - alpha*df(x)
 
-print(f"Ponto aproximado: {x:.8f}")
-print(f"Resíduo: {abs(df(x)):.2e}")
+print(f"Minimizador aproximado: {x:.8f}")
+print(f"Valor da função: {f(x):.2e}")
 ```
-
-As iterações se aproximam de $x=0$, que é o mínimo global da função, pois $x^4+x^2\geq 0$ para todo $x\in\mathbb{R}$ e $f(0)=0$.
 
 ---
 
 ### Relação com o Cálculo Numérico
 
-Essa aplicação conecta diretamente os métodos iterativos estudados no semestre à otimização matemática. Assim como na busca de raízes, são necessárias uma estimativa inicial, uma tolerância e uma análise de convergência. O método pode apresentar convergência quadrática nas proximidades de uma solução, sob hipóteses adequadas, mas pode falhar quando a segunda derivada é nula, muito pequena ou quando a estimativa inicial é inadequada.
+O gradiente descendente está diretamente relacionado aos conceitos de aproximações sucessivas, critérios de parada, tolerância e análise de convergência estudados durante o semestre. Diferentemente do método de Newton, ele utiliza apenas derivadas de primeira ordem, dispensando o cálculo da segunda derivada ou da matriz Hessiana.
 
-Em problemas com várias variáveis, a segunda derivada é substituída pela matriz Hessiana, e cada iteração envolve a resolução de um sistema linear. Isso estabelece uma conexão adicional com os métodos de Gauss, LU e Cholesky estudados na disciplina, sendo Cholesky aplicável quando a Hessiana é simétrica definida positiva.
+Na prática, a convergência depende das propriedades da função, da estimativa inicial e do tamanho do passo. Para funções não convexas, o método pode convergir para pontos estacionários que não são mínimos globais. Além disso, a precisão finita do computador pode limitar a qualidade das aproximações.
 
-Essa relação mostra como os conteúdos de Cálculo Numérico servem de base para algoritmos de otimização e para o desenvolvimento de modelos computacionais em diversas áreas da matemática aplicada.
-
+Uma aplicação importante ocorre no aprendizado de máquina: o gradiente descendente permite ajustar os parâmetros de um modelo para reduzir uma função de perda, como o erro quadrático médio. Dessa forma, o método conecta os fundamentos do Cálculo Numérico à otimização computacional e ao desenvolvimento de modelos de inteligência artificial.
 
 ---
 
